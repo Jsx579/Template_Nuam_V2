@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Calificaciones Tributarias{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="fas fa-file-invoice"></i> Calificaciones Tributarias</h2>
+        </div>
+        <div class="col-md-4 text-end">
+            {% if puede_editar %}
+                <a href="{% url 'calificaciones:crear' %}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Nueva Calificación
+                </a>
+                <a href="{% url 'calificaciones:carga_masiva' %}" class="btn btn-success">
+                    <i class="fas fa-upload"></i> Carga Masiva
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Ejercicio</label>
+                    <input type="number" name="ejercicio" class="form-control" 
+                           value="{{ request.GET.ejercicio }}" placeholder="2025">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">RUT Empresa</label>
+                    <input type="text" name="rut" class="form-control" 
+                           value="{{ request.GET.rut }}" placeholder="12345678-9">
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <button type="submit" class="btn btn-secondary me-2">
+                        <i class="fas fa-search"></i> Filtrar
+                    </button>
+                    <a href="{% url 'calificaciones:listar' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-times"></i> Limpiar
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Mensajes -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Tabla de calificaciones -->
+    <div class="card">
+        <div class="card-body">
+            {% if calificaciones %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Ejercicio</th>
+                                <th>Secuencia</th>
+                                <th>RUT</th>
+                                <th>Razón Social</th>
+                                <th>Monto</th>
+                                <th>Creado Por</th>
+                                <th>Fecha</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for cal in calificaciones %}
+                                <tr>
+                                    <td>{{ cal.id }}</td>
+                                    <td>{{ cal.ejercicio }}</td>
+                                    <td>{{ cal.secuencia }}</td>
+                                    <td>{{ cal.rut_empresa }}</td>
+                                    <td>{{ cal.razon_social|truncatewords:5 }}</td>
+                                    <td>
+                                        {% if cal.monto %}
+                                            ${{ cal.monto|floatformat:2 }}
+                                        {% else %}
+                                            <span class="text-muted">N/A</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ cal.creado_por.username }}</td>
+                                    <td>{{ cal.fecha_creacion|date:"d/m/Y H:i" }}</td>
+                                    <td>
+                                        <a href="{% url 'calificaciones:detalle' cal.pk %}" 
+                                           class="btn btn-sm btn-info" title="Ver detalle">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        
+                                        {% if puede_editar %}
+                                            <a href="{% url 'calificaciones:editar' cal.pk %}" 
+                                               class="btn btn-sm btn-warning" title="Editar">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            
+                                            <a href="{% url 'calificaciones:eliminar' cal.pk %}" 
+                                               class="btn btn-sm btn-danger" title="Eliminar">
+                                                <i class="fas fa-trash"></i>
+                                            </a>
+                                        {% endif %}
+                                        
+                                        {% if es_auditor %}
+                                            <span class="badge bg-secondary">Solo Lectura</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> No hay calificaciones registradas.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

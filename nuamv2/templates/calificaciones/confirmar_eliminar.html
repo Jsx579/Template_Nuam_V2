@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Confirmar Eliminación{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-6 offset-md-3">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-exclamation-triangle"></i> Confirmar Eliminación
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="lead">¿Está seguro que desea eliminar esta calificación?</p>
+                    
+                    <div class="alert alert-warning">
+                        <strong>Advertencia:</strong> Esta acción no se puede deshacer.
+                    </div>
+
+                    <table class="table table-bordered">
+                        <tr>
+                            <th width="40%">ID:</th>
+                            <td>{{ calificacion.id }}</td>
+                        </tr>
+                        <tr>
+                            <th>Ejercicio:</th>
+                            <td>{{ calificacion.ejercicio }}</td>
+                        </tr>
+                        <tr>
+                            <th>Secuencia:</th>
+                            <td>{{ calificacion.secuencia }}</td>
+                        </tr>
+                        <tr>
+                            <th>RUT Empresa:</th>
+                            <td>{{ calificacion.rut_empresa }}</td>
+                        </tr>
+                        <tr>
+                            <th>Razón Social:</th>
+                            <td>{{ calificacion.razon_social }}</td>
+                        </tr>
+                        {% if calificacion.monto %}
+                        <tr>
+                            <th>Monto:</th>
+                            <td>${{ calificacion.monto|floatformat:2 }}</td>
+                        </tr>
+                        {% endif %}
+                        <tr>
+                            <th>Creado por:</th>
+                            <td>{{ calificacion.creado_por.username }}</td>
+                        </tr>
+                        <tr>
+                            <th>Fecha creación:</th>
+                            <td>{{ calificacion.fecha_creacion|date:"d/m/Y H:i" }}</td>
+                        </tr>
+                    </table>
+
+                    <form method="post" class="d-inline">
+                        {% csrf_token %}
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="{% url 'calificaciones:listar' %}" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="fas fa-trash"></i> Sí, Eliminar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

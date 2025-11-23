@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}Sin Permisos{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-6 offset-md-3">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-exclamation-triangle"></i> Acceso Denegado
+                    </h4>
+                </div>
+                <div class="card-body text-center">
+                    <i class="fas fa-lock fa-5x text-danger mb-4"></i>
+                    <h5>No tiene permisos para acceder a esta página</h5>
+                    <p class="text-muted">
+                        Su rol actual no le permite realizar esta acción.
+                    </p>
+                    <div class="mt-4">
+                        <a href="{% url 'calificaciones:listar' %}" class="btn btn-primary">
+                            <i class="fas fa-arrow-left"></i> Volver al Inicio
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

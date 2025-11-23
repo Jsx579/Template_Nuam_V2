@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Crear Calificación{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <h2><i class="fas fa-plus-circle"></i> Nueva Calificación Tributaria</h2>
+            <hr>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-10 offset-md-1">
+            <div class="card">
+                <div class="card-body">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        
+                        <!-- Mensajes de error -->
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {{ form.non_field_errors }}
+                            </div>
+                        {% endif %}
+
+                        <!-- Información Básica -->
+                        <h5 class="mb-3">Información Básica</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Ejercicio *</label>
+                                    {{ form.ejercicio }}
+                                    {% if form.ejercicio.errors %}
+                                        <div class="text-danger">{{ form.ejercicio.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Secuencia *</label>
+                                    {{ form.secuencia }}
+                                    {% if form.secuencia.errors %}
+                                        <div class="text-danger">{{ form.secuencia.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">RUT Empresa *</label>
+                                    {{ form.rut_empresa }}
+                                    {% if form.rut_empresa.errors %}
+                                        <div class="text-danger">{{ form.rut_empresa.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Razón Social *</label>
+                                    {{ form.razon_social }}
+                                    {% if form.razon_social.errors %}
+                                        <div class="text-danger">{{ form.razon_social.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Monto (CLP)</label>
+                                    {{ form.monto }}
+                                    {% if form.monto.errors %}
+                                        <div class="text-danger">{{ form.monto.errors }}</div>
+                                    {% endif %}
+                                    <small class="text-muted">Opcional. Formato: 1000000.00</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Factores Tributarios -->
+                        <h5 class="mb-3">Factores Tributarios (Opcionales)</h5>
+                        <p class="text-muted">Ingrese solo los factores que correspondan. La suma no debe exceder 1.0</p>
+                        
+                        <div class="row">
+                            {% for i in "8 9 10 11 12 13 14 15 16 17 18 19"|split:" " %}
+                                <div class="col-md-3">
+                                    <div class="mb-3">
+                                        <label class="form-label">Factor {{ i }}</label>
+                                        {{ form|attr:"factor_"|add:i }}
+                                        {% with field_name="factor_"|add:i %}
+                                            {% if form.errors|get_item:field_name %}
+                                                <div class="text-danger">
+                                                    {{ form.errors|get_item:field_name }}
+                                                </div>
+                                            {% endif %}
+                                        {% endwith %}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Botones -->
+                        <div class="d-flex justify-content-end">
+                            <a href="{% url 'calificaciones:listar' %}" class="btn btn-secondary me-2">
+                                <i class="fas fa-times"></i> Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Guardar Calificación
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Script para validar suma de factores en tiempo real -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const factorInputs = [];
+    for (let i = 8; i <= 19; i++) {
+        const input = document.querySelector(`input[name="factor_${i}"]`);
+        if (input) {
+            factorInputs.push(input);
+            input.addEventListener('input', validarSumaFactores);
+        }
+    }
+
+    function validarSumaFactores() {
+        let suma = 0;
+        factorInputs.forEach(input => {
+            const valor = parseFloat(input.value) || 0;
+            suma += valor;
+        });
+
+        const alerta = document.getElementById('alerta-suma');
+        if (alerta) alerta.remove();
+
+        if (suma > 1.0) {
+            const divAlerta = document.createElement('div');
+            divAlerta.id = 'alerta-suma';
+            divAlerta.className = 'alert alert-warning mt-3';
+            divAlerta.innerHTML = `<i class="fas fa-exclamation-triangle"></i> 
+                Advertencia: La suma de factores es ${suma.toFixed(4)} (excede 1.0)`;
+            factorInputs[0].closest('.row').after(divAlerta);
+        }
+    }
+});
+</script>
+{% endblock %}

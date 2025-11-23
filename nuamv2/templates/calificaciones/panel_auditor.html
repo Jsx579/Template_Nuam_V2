@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Panel Auditor{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h2><i class="fas fa-shield-alt"></i> Panel de Auditoría</h2>
+            <p class="text-muted">Vista de solo lectura - Rol Auditor</p>
+            <hr>
+        </div>
+    </div>
+
+    <!-- Estadísticas -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Total Registros</h5>
+                    <h2>{{ total_registros }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Ejercicios Activos</h5>
+                    <h2>{{ ejercicios_activos|length }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Últimos Registros</h5>
+                    <h2>{{ calificaciones|length }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla de calificaciones -->
+    <div class="card">
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0">Últimas 100 Calificaciones</h5>
+        </div>
+        <div class="card-body">
+            {% if calificaciones %}
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Ejercicio</th>
+                                <th>Secuencia</th>
+                                <th>RUT</th>
+                                <th>Razón Social</th>
+                                <th>Monto</th>
+                                <th>Creado Por</th>
+                                <th>Fecha Creación</th>
+                                <th>Modificado Por</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for cal in calificaciones %}
+                                <tr>
+                                    <td>{{ cal.id }}</td>
+                                    <td>{{ cal.ejercicio }}</td>
+                                    <td>{{ cal.secuencia }}</td>
+                                    <td>{{ cal.rut_empresa }}</td>
+                                    <td>{{ cal.razon_social|truncatewords:4 }}</td>
+                                    <td>
+                                        {% if cal.monto %}
+                                            ${{ cal.monto|floatformat:2 }}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ cal.creado_por.username }}</td>
+                                    <td>{{ cal.fecha_creacion|date:"d/m/Y H:i" }}</td>
+                                    <td>
+                                        {% if cal.modificado_por %}
+                                            {{ cal.modificado_por.username }}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'calificaciones:detalle' cal.pk %}" 
+                                           class="btn btn-sm btn-info">
+                                            <i class="fas fa-eye"></i> Ver
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    No hay registros para mostrar
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Ejercicios activos -->
+    <div class="card mt-4">
+        <div class="card-header">
+            <h5 class="mb-0">Ejercicios con Registros</h5>
+        </div>
+        <div class="card-body">
+            {% if ejercicios_activos %}
+                {% for ejercicio in ejercicios_activos %}
+                    <span class="badge bg-secondary me-2 mb-2">{{ ejercicio }}</span>
+                {% endfor %}
+            {% else %}
+                <p class="text-muted">No hay ejercicios registrados</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

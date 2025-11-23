@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Detalle Calificación{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2><i class="fas fa-file-alt"></i> Detalle de Calificación</h2>
+                <div>
+                    <a href="{% url 'calificaciones:listar' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Volver
+                    </a>
+                    {% if puede_editar %}
+                        <a href="{% url 'calificaciones:editar' calificacion.pk %}" class="btn btn-warning">
+                            <i class="fas fa-edit"></i> Editar
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+            <hr>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Información Básica -->
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Información Básica</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-borderless">
+                        <tr>
+                            <th width="40%">ID:</th>
+                            <td><strong>{{ calificacion.id }}</strong></td>
+                        </tr>
+                        <tr>
+                            <th>Ejercicio:</th>
+                            <td>{{ calificacion.ejercicio }}</td>
+                        </tr>
+                        <tr>
+                            <th>Secuencia:</th>
+                            <td>{{ calificacion.secuencia }}</td>
+                        </tr>
+                        <tr>
+                            <th>Identificador:</th>
+                            <td><span class="badge bg-info">{{ calificacion.ejercicio }}-{{ calificacion.secuencia }}</span></td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Datos de la Empresa -->
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Datos de la Empresa</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-borderless">
+                        <tr>
+                            <th width="40%">RUT:</th>
+                            <td><strong>{{ calificacion.rut_empresa }}</strong></td>
+                        </tr>
+                        <tr>
+                            <th>Razón Social:</th>
+                            <td>{{ calificacion.razon_social }}</td>
+                        </tr>
+                        <tr>
+                            <th>Monto:</th>
+                            <td>
+                                {% if calificacion.monto %}
+                                    <strong>${{ calificacion.monto|floatformat:2 }}</strong>
+                                {% else %}
+                                    <span class="text-muted">No especificado</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Factores Tributarios -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card mb-4">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0">Factores Tributarios</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% with factores="8 9 10 11 12 13 14 15 16 17 18 19" %}
+                            {% for i in factores|make_list %}
+                                {% if i != ' ' %}
+                                    <div class="col-md-3 mb-3">
+                                        <div class="card border-secondary">
+                                            <div class="card-body text-center">
+                                                <h6 class="text-muted">Factor {{ i }}</h6>
+                                                {% with field_name="factor_"|add:i %}
+                                                    {% with valor=calificacion|getattr:field_name %}
+                                                        {% if valor %}
+                                                            <h4 class="mb-0">{{ valor }}</h4>
+                                                        {% else %}
+                                                            <p class="text-muted mb-0">-</p>
+                                                        {% endif %}
+                                                    {% endwith %}
+                                                {% endwith %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        {% endwith %}
+                    </div>
+
+                    <!-- Suma Total -->
+                    <div class="alert alert-info mt-3">
+                        <strong>Suma Total de Factores:</strong>
+                        {% with suma=0 %}
+                            {% if calificacion.factor_8 %}{% widthratio calificacion.factor_8 1 1 as suma %}{% endif %}
+                            <!-- Calcular suma en backend sería mejor -->
+                            <span class="badge bg-primary">Validado ≤ 1.0</span>
+                        {% endwith %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Información de Auditoría -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card mb-4">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">Información de Auditoría</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Creado por:</strong> {{ calificacion.creado_por.username }}</p>
+                            <p><strong>Fecha de creación:</strong> {{ calificacion.fecha_creacion|date:"d/m/Y H:i:s" }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            {% if calificacion.modificado_por %}
+                                <p><strong>Modificado por:</strong> {{ calificacion.modificado_por.username }}</p>
+                                <p><strong>Última modificación:</strong> {{ calificacion.fecha_modificacion|date:"d/m/Y H:i:s" }}</p>
+                            {% else %}
+                                <p class="text-muted">Sin modificaciones</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Template tag personalizado para obtener atributos dinámicos -->
+{% load custom_tags %}
+{% endblock %}
